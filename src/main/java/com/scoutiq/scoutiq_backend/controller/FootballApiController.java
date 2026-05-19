@@ -23,7 +23,10 @@ public class FootballApiController {
     }
 
     @GetMapping("/fixtures/{leagueCode}")
-    public ResponseEntity<FixturesDTO> getFixtures(@PathVariable String leagueCode) {
-        return ResponseEntity.ok(footballApiService.getFixtures(leagueCode));
+    public ResponseEntity<FixturesDTO> getFixtures(
+            @PathVariable String leagueCode,
+            @RequestParam(required = false, defaultValue = "SCHEDULED") String status // Add this
+    ) {
+        return ResponseEntity.ok(footballApiService.getFixtures(leagueCode, status));
     }
 }

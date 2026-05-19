@@ -66,41 +66,81 @@ public class FootballApiService {
         return dto;
     }
 
-    //  FIXTURES
-    @Cacheable(value = "fixtures", key = "#leagueCode")
-    public FixturesDTO getFixtures(String leagueCode) {
+    // FIXTURES
+    @Cacheable(
+            value = "fixtures",
+            key = "#leagueCode + '-' + #status",
+            unless = "#status == 'IN_PLAY'"
+    )
+    public FixturesDTO getFixtures(String leagueCode, String status) {
 
-        String url = apiUrl + "/competitions/" + leagueCode + "/matches?status=SCHEDULED";
+        String url = apiUrl + "/competitions/" + leagueCode + "/matches?status=" + status;
         Map body = callApi(url);
 
         FixturesDTO dto = new FixturesDTO();
-
-        // Matches
         List<Map> matches = (List<Map>) body.get("matches");
+
+        if (matches == null || matches.isEmpty()) {
+            dto.setMatches(List.of());
+            return dto;
+        }
 
         List<FixturesDTO.MatchInfo> matchList = matches.stream().map(m -> {
             FixturesDTO.MatchInfo match = new FixturesDTO.MatchInfo();
 
+            // Basic Match Data
             match.setId((int) m.get("id"));
-            match.setMatchday((int) m.get("matchday"));
+            match.setMatchday(m.get("matchday") != null ? (Integer) m.get("matchday") : null);
             match.setDate((String) m.get("utcDate"));
             match.setStatus((String) m.get("status"));
 
             // Home Team
-            Map homeTeam = (Map) m.get("homeTeam");
-            FixturesDTO.TeamInfo home = new FixturesDTO.TeamInfo();
-            home.setName((String) homeTeam.get("name"));
-            home.setShortName((String) homeTeam.get("shortName"));
-            home.setCrest((String) homeTeam.get("crest"));
-            match.setHomeTeam(home);
+            Map homeTeamMap = (Map) m.get("homeTeam");
+            if (homeTeamMap != null) {
+                FixturesDTO.TeamInfo home = new FixturesDTO.TeamInfo();
+                home.setName((String) homeTeamMap.get("name"));
+                home.setShortName((String) homeTeamMap.get("shortName"));
+                home.setCrest((String) homeTeamMap.get("crest"));
+                match.setHomeTeam(home);
+            }
 
             // Away Team
-            Map awayTeam = (Map) m.get("awayTeam");
-            FixturesDTO.TeamInfo away = new FixturesDTO.TeamInfo();
-            away.setName((String) awayTeam.get("name"));
-            away.setShortName((String) awayTeam.get("shortName"));
-            away.setCrest((String) awayTeam.get("crest"));
-            match.setAwayTeam(away);
+            Map awayTeamMap = (Map) m.get("awayTeam");
+            if (awayTeamMap != null) {
+                FixturesDTO.TeamInfo away = new FixturesDTO.TeamInfo();
+                away.setName((String) awayTeamMap.get("name"));
+                away.setShortName((String) awayTeamMap.get("shortName"));
+                away.setCrest((String) awayTeamMap.get("crest"));
+                match.setAwayTeam(away);
+            }
+
+            // SCORE MAPPING (for LIVE and FINISHED matches)
+            Map scoreMap = (Map) m.get("score");
+            if (scoreMap != null) {
+                FixturesDTO.ScoreInfo scoreInfo = new FixturesDTO.ScoreInfo();
+                scoreInfo.setWinner((String) scoreMap.get("winner"));
+                scoreInfo.setDuration((String) scoreMap.get("duration"));
+
+                // Full Time Scores
+                Map ft = (Map) scoreMap.get("fullTime");
+                if (ft != null) {
+                    FixturesDTO.ScoreDetail ftDetail = new FixturesDTO.ScoreDetail();
+                    ftDetail.setHome((Integer) ft.get("home"));
+                    ftDetail.setAway((Integer) ft.get("away"));
+                    scoreInfo.setFullTime(ftDetail);
+                }
+
+                // Half Time Scores
+                Map ht = (Map) scoreMap.get("halfTime");
+                if (ht != null) {
+                    FixturesDTO.ScoreDetail htDetail = new FixturesDTO.ScoreDetail();
+                    htDetail.setHome((Integer) ht.get("home"));
+                    htDetail.setAway((Integer) ht.get("away"));
+                    scoreInfo.setHalfTime(htDetail);
+                }
+
+                match.setScore(scoreInfo);
+            }
 
             return match;
         }).toList();

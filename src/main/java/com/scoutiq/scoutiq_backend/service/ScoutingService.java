@@ -135,7 +135,7 @@ public class ScoutingService {
     public List<PlayerCardDTO> getNames(String query) {
         String normalizedQuery = flattenText(query);
 
-        return statsRepository.findAll().stream()  // ✅ findAll() not findByNameContainingIgnoreCase()
+        return statsRepository.findAll().stream()
                 .filter(player -> {
                     if (player.getPlayer().getName() == null) return false;
                     return flattenText(player.getPlayer().getName()).contains(normalizedQuery);
