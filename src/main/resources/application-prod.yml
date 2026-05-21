@@ -1,0 +1,26 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: ${PROD_DB_URL}
+    username: ${PROD_DB_USERNAME}
+    password: ${PROD_DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+
+  cache:
+    type: redis
+
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+
+football:
+  api:
+    key: ${FOOTBALL_API_KEY}
+    url: ${FOOTBALL_API_URL}

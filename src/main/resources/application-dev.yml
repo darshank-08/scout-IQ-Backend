@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: scoutiq-backend
+
+  datasource:
+    url: ${DEV_DB_URL}
+    username: ${DEV_DB_USERNAME}
+    password: ${DEV_DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  cache:
+    type: redis
+
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+
+football:
+  api:
+    key: ${FOOTBALL_API_KEY}
+    url: ${FOOTBALL_API_URL}
