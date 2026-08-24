@@ -1,3 +1,5 @@
 spring:
   application:
     name: scoutiq-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
